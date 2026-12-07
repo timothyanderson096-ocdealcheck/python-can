@@ -1,0 +1,27 @@
+name: GDN PR2117 isolated verification
+on:
+  push:
+    branches: [gdn-verify/pr2117-20261207]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fd0cc64bca491a1ec803624f502625ff9cf8367c
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: test "$(git rev-parse HEAD)" = "fd0cc64bca491a1ec803624f502625ff9cf8367c"
+      - run: python -m pip install 'tox>=4.26'
+      - name: Focused regression
+        run: tox -e py -- test/test_skip_gaps.py
+      - name: Full project suite
+        run: tox -e py
+      - name: Lint, types, docs
+        if: always()
+        run: tox -e lint,type,docs
